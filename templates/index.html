@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI Disaster Assessment & Emergency Response</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-title">AIDRA</div>
+          <div class="brand-sub">Agentic Disaster Response</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-target="dashboard"><span>📊</span>Dashboard</button>
+        <button class="nav-item" data-target="upload"><span>📤</span>Data Upload</button>
+        <button class="nav-item" data-target="detection"><span>🎯</span>Detection & Video</button>
+        <button class="nav-item" data-target="georef"><span>🧭</span>Georeferencing</button>
+        <button class="nav-item" data-target="mapview"><span>🗺️</span>Map View</button>
+        <button class="nav-item" data-target="agents"><span>🤖</span>Agentic AI Panel</button>
+        <button class="nav-item" data-target="response"><span>🚑</span>Response Plan</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="status-dot"></div>
+        <div>
+          <div class="small-label">Scenario</div>
+          <div class="small-value">Chennai Flood Response</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle">Flood scenario overview and operational metrics</p>
+        </div>
+        <div class="topbar-right">
+          <div class="pill pill-live"><span class="pulse"></span>LIVE DEMO</div>
+          <div class="clock" id="clock"></div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="dashboard">
+        <div class="grid stats-grid">
+          <div class="card stat-card">
+            <div class="stat-label">Total Buildings</div>
+            <div class="stat-value" id="statBuildings">128</div>
+            <div class="stat-meta">Detected in AOI</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">People Detected</div>
+            <div class="stat-value" id="statPeople">342</div>
+            <div class="stat-meta danger">87 in high-risk zones</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Vehicles Detected</div>
+            <div class="stat-value" id="statVehicles">64</div>
+            <div class="stat-meta">19 stranded</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Damaged Buildings</div>
+            <div class="stat-value danger-text" id="statDamaged">39</div>
+            <div class="stat-meta danger">30.5% damage rate</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">High-Priority Zones</div>
+            <div class="stat-value warn-text" id="statZones">5</div>
+            <div class="stat-meta warn">Immediate response needed</div>
+          </div>
+        </div>
+
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Flood Scenario Overview</h2>
+              <span class="badge badge-red">Severity: Critical</span>
+            </div>
+            <div class="overview">
+              <div class="overview-map" id="overviewMap"></div>
+              <div class="overview-details">
+                <div class="detail-row"><span>Location</span><strong>Adyar Basin, Chennai, TN</strong></div>
+                <div class="detail-row"><span>Event Time</span><strong>2026-12-01 08:45 IST</strong></div>
+                <div class="detail-row"><span>Water Level Rise</span><strong class="danger-text">+2.4 m</strong></div>
+                <div class="detail-row"><span>Affected Area</span><strong>6.8 sq km</strong></div>
+                <div class="detail-row"><span>Population at Risk</span><strong class="warn-text">~4,200</strong></div>
+                <div class="detail-row"><span>Road Accessibility</span><strong>61% blocked</strong></div>
+                <div class="legend">
+                  <span><i class="dot red"></i>Critical</span>
+                  <span><i class="dot orange"></i>High</span>
+                  <span><i class="dot green"></i>Safe</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Priority Zones</h2>
+              <span class="muted">Ranked by urgency</span>
+            </div>
+            <div class="zone-list" id="zoneList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UPLOAD -->
+      <section class="page" id="upload">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-header"><h2>UAV Video / Images</h2><span class="badge">Drone Feed</span></div>
+            <p class="muted mb">Upload UAV footage or images captured over the affected area. Supported: MP4, JPG, PNG (demo uses sample data).</p>
+            <label class="upload-box" for="uavInput">
+              <input type="file" id="uavInput" accept="video/*,image/*" multiple hidden />
+              <div class="upload-icon">🚁</div>
+              <div><strong>Drop UAV files here</strong> or click to browse</div>
+              <div class="muted small">Simulated analysis available without upload</div>
+            </label>
+            <div id="uavFiles" class="file-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Satellite Images</h2><span class="badge">Before / After</span></div>
+            <p class="muted mb">Upload pre-disaster and post-disaster satellite imagery for change detection.</p>
+            <div class="sat-grid">
+              <label class="upload-box small-box" for="satBefore">
+                <input type="file" id="satBefore" accept="image/*" hidden />
+                <div class="upload-icon">🛰️</div>
+                <strong>Before</strong>
+                <div class="muted small" id="satBeforeName">No file selected</div>
+              </label>
+              <label class="upload-box small-box" for="satAfter">
+                <input type="file" id="satAfter" accept="image/*" hidden />
+                <div class="upload-icon">🛰️</div>
+                <strong>After</strong>
+                <div class="muted small" id="satAfterName">No file selected</div>
+              </label>
+            </div>
+            <div class="analysis-config">
+              <div class="config-item"><span>Model</span><strong>YOLOv8-Sim + ChangeNet</strong></div>
+              <div class="config-item"><span>Georef</span><strong>UAV GPS/IMU Metadata</strong></div>
+              <div class="config-item"><span>Target Error</span><strong>&lt; 10 m</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="card action-card">
+          <div>
+            <h2>Run AI Analysis Pipeline</h2>
+            <p class="muted">Processes uploads (or sample data), runs detection, georeferencing, damage analysis, and agent planning.</p>
+          </div>
+          <div class="action-right">
+            <div id="analysisStatus" class="muted">Ready to analyze sample flood scenario.</div>
+            <button class="btn btn-primary" id="runAnalysisBtn">▶ Run Analysis</button>
+          </div>
+        </div>
+        <div class="card" id="analysisLogCard">
+          <div class="card-header"><h2>Analysis Log</h2><span class="muted">Pipeline events</span></div>
+          <div class="log" id="analysisLog">
+            <div class="log-item"><span class="log-time">--:--:--</span><span>Awaiting analysis run. Sample data preloaded for demo.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DETECTION -->
+      <section class="page" id="detection">
+        <div class="grid two-col detection-grid">
+          <div class="card">
+            <div class="card-header"><h2>Annotated Video Feed</h2><span class="badge badge-red">Simulated Detections</span></div>
+            <div class="video-wrap">
+              <video id="demoVideo" class="demo-video" autoplay muted loop playsinline>
+                <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+              </video>
+              <canvas id="detectionCanvas" class="detection-canvas"></canvas>
+              <div class="video-overlay-label">UAV-07 • Adyar Basin • ALT 120m</div>
+            </div>
+            <div class="legend legend-boxes">
+              <span><i class="box red"></i>Person</span>
+              <span><i class="box orange"></i>Vehicle</span>
+              <span><i class="box blue"></i>Building</span>
+              <span><i class="box cyan"></i>Affected Area</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Detection Summary</h2><span class="muted">Current frame</span></div>
+            <div class="summary-bars" id="detectionSummary"></div>
+            <div class="detail-row"><span>Frame Timestamp</span><strong id="frameTimestamp">-</strong></div>
+            <div class="detail-row"><span>Inference Mode</span><strong>Simulated (Demo)</strong></div>
+            <div class="detail-row"><span>Avg Confidence</span><strong id="avgConfidence">-</strong></div>
+            <div class="detail-row"><span>Objects in Frame</span><strong id="frameObjects">-</strong></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Detection Table</h2><span class="muted">Object class, bounding box, geolocation, timestamp</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Class</th><th>Bounding Box</th><th>Latitude</th><th>Longitude</th><th>Timestamp</th><th>Confidence</th>
+                </tr>
+              </thead>
+              <tbody id="detectionTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- GEOREF -->
+      <section class="page" id="georef">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-header"><h2>Georeferencing Model</h2><span class="badge">Pixel → Lat/Lon</span></div>
+            <p class="muted mb">Each detection pixel is converted to geographic coordinates using UAV telemetry. Simplified pinhole-camera ground projection:</p>
+            <div class="formula">
+              <div>GSD = (sensorWidth × altitude) / (focalLength × imageWidth)</div>
+              <div>Δx = (px - cx) × GSD, &nbsp; Δy = (cy - py) × GSD</div>
+              <div>lat = lat<sub>uav</sub> + (Δy / 111320)</div>
+              <div>lon = lon<sub>uav</sub> + (Δx / (111320 × cos(lat<sub>uav</sub>)))</div>
+            </div>
+            <div class="config-grid">
+              <label class="field"><span>UAV Latitude</span><input id="uavLat" type="number" step="0.000001" value="13.0827" /></label>
+              <label class="field"><span>UAV Longitude</span><input id="uavLon" type="number" step="0.000001" value="80.2707" /></label>
+              <label class="field"><span>Altitude (m)</span><input id="uavAlt" type="number" step="1" value="120" /></label>
+              <label class="field"><span>Camera Angle (°)</span><input id="uavAngle" type="number" step="1" value="0" /></label>
+              <label class="field"><span>Focal Length (mm)</span><input id="uavFocal" type="number" step="0.1" value="24" /></label>
+              <label class="field"><span>Sensor Width (mm)</span><input id="uavSensor" type="number" step="0.1" value="13.2" /></label>
+            </div>
+            <button class="btn btn-secondary mt" id="recalcGeoBtn">Recalculate Georeferencing</button>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Positional Accuracy</h2><span class="badge badge-green">Target: &lt; 10 m</span></div>
+            <div class="accuracy-big">
+              <div class="accuracy-value" id="meanError">6.42 m</div>
+              <div class="muted">Mean positional error vs. ground truth</div>
+            </div>
+            <div class="meter"><div class="meter-fill" id="errorMeter" style="width:64.2%"></div></div>
+            <div class="meter-labels"><span>0 m</span><span>Target 10 m</span></div>
+            <div class="detail-row"><span>Min Error</span><strong id="minError">-</strong></div>
+            <div class="detail-row"><span>Max Error</span><strong id="maxError">-</strong></div>
+            <div class="detail-row"><span>Samples Evaluated</span><strong id="geoSamples">-</strong></div>
+            <div class="detail-row"><span>Status</span><strong id="geoStatus" class="safe-text">Within Target</strong></div>
+            <div class="download-row">
+              <button class="btn btn-primary" id="downloadGeoJson">⬇ Download GeoJSON</button>
+              <button class="btn btn-secondary" id="downloadCsv">⬇ Download CSV</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Georeferenced Detections</h2><span class="muted">Computed coordinates and error</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Class</th><th>Pixel (x,y)</th><th>Latitude</th><th>Longitude</th><th>Error (m)</th><th>Status</th></tr></thead>
+              <tbody id="geoTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAP -->
+      <section class="page" id="mapview">
+        <div class="card map-card">
+          <div class="card-header">
+            <h2>Operational Map</h2>
+            <div class="map-controls">
+              <label><input type="checkbox" id="layerDetections" checked /> Detections</label>
+              <label><input type="checkbox" id="layerFlood" checked /> Flooded Areas</label>
+              <label><input type="checkbox" id="layerRoads" checked /> Roads</label>
+              <label><input type="checkbox" id="layerInfra" checked /> Hospitals/Shelters</label>
+              <label><input type="checkbox" id="layerHeat" checked /> Heatmap</label>
+            </div>
+          </div>
+          <div id="opsMap" class="ops-map"></div>
+          <div class="legend map-legend">
+            <span><i class="dot red"></i>Person/Critical</span>
+            <span><i class="dot orange"></i>Vehicle/High</span>
+            <span><i class="dot blue"></i>Building</span>
+            <span><i class="dot cyan"></i>Flooded Area</span>
+            <span><i class="dot green"></i>Hospital/Shelter</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- AGENTS -->
+      <section class="page" id="agents">
+        <div class="card">
+          <div class="card-header">
+            <h2>Agentic AI Coordination Panel</h2>
+            <button class="btn btn-secondary" id="runAgentsBtn">↻ Re-run Agents</button>
+          </div>
+          <p class="muted mb">Five specialized agents collaborate over shared scene understanding to produce an emergency response plan.</p>
+          <div class="agent-grid" id="agentGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Agent Communication Timeline</h2><span class="muted">Inter-agent handoffs</span></div>
+          <div class="timeline" id="agentTimeline"></div>
+        </div>
+      </section>
+
+      <!-- RESPONSE -->
+      <section class="page" id="response">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-header"><h2>High-Priority Locations</h2><span class="badge badge-red">Action Required</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Location</th><th>Priority</th><th>Score</th><th>People</th><th>Access</th></tr></thead>
+                <tbody id="priorityTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Resource Allocation</h2><span class="muted">Teams & supplies</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Location</th><th>Teams</th><th>Boats</th><th>Medical</th><th>Supplies</th></tr></thead>
+                <tbody id="resourceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Recommended Routes</h2><span class="muted">Accessible roads only</span></div>
+          <div id="routesList" class="routes-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Recommendation Explanations</h2><span class="muted">Why each action was selected</span></div>
+          <div id="explanations" class="explanations"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

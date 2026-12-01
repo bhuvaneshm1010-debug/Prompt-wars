@@ -1,0 +1,88 @@
+{
+  "type": "FeatureCollection",
+  "name": "flood_detections_sample",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D-001",
+        "class": "Person",
+        "timestamp": "2026-12-01T09:12:04Z",
+        "priority": "critical",
+        "confidence": 0.96
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.2707, 13.0827]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D-002",
+        "class": "Vehicle",
+        "timestamp": "2026-12-01T09:12:10Z",
+        "priority": "high",
+        "confidence": 0.93
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.2741, 13.0851]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D-003",
+        "class": "Building",
+        "timestamp": "2026-12-01T09:12:18Z",
+        "priority": "critical",
+        "damage": "severe",
+        "confidence": 0.91
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [80.2682, 13.0798]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D-004",
+        "class": "Affected Area",
+        "timestamp": "2026-12-01T09:12:30Z",
+        "priority": "high",
+        "severity": 0.82
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.2665, 13.0785],
+            [80.2715, 13.0782],
+            [80.2722, 13.0816],
+            [80.2670, 13.0820],
+            [80.2665, 13.0785]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D-005",
+        "class": "Road",
+        "status": "blocked",
+        "priority": "high"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [80.2690, 13.0845],
+          [80.2730, 13.0830],
+          [80.2760, 13.0810]
+        ]
+      }
+    }
+  ]
+}
